@@ -1,0 +1,120 @@
+<header>
+  <h1>Wieże Hanoi</h1>
+  <p>Przenieś wszystkie krążki z pachołka A na C. Większy krążek nie może leżeć na mniejszym.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <form (submit)="$event.preventDefault(); SetHeight(heightInput.valueAsNumber || 0)">
+      <label for="height">Liczba krążków</label>
+      <input #heightInput type="number" min="1" max="15" value="3" required id="height"/>
+      <button type="submit" [disabled]="solving">Ustaw</button>
+    </form>
+
+    @if (solving) {
+      <button class="stop" (click)="Stop()" [disabled]="stopping">Zatrzymaj</button>
+    } @else {
+      <button class="main" (click)="Start()">Rozwiąż za mnie</button>
+    }
+  </div>
+
+  <div id="towers" [style.--disks]="height">
+    @for (tower of towers; track $index; let t = $index) {
+      <div class="tower" (click)="SelectTower(t)" [class.selected]="selected === t">
+        <ul>
+          @for (item of tower; track item) {
+            <li [style.width.%]="25 + (item / height) * 70" [style.--hue]="(item * 47) % 360">{{ item }}</li>
+          }
+        </ul>
+        <button class="name" [attr.aria-label]="'Pachołek ' + names[t]" [disabled]="solving || won">{{ names[t] }}</button>
+      </div>
+    }
+  </div>
+
+  <p class="status" aria-live="polite" [class.won]="won">
+    @if (won) {
+      Gotowe! Ruchy: {{ moves.length }}, najmniej się da: {{ MinMoves() }}.
+    } @else if (solving) {
+      Algorytm układa. Ruch {{ moves.length }} z {{ MinMoves() }}.
+    } @else if (selected !== null) {
+      Wybrany pachołek {{ names[selected] }}. Kliknij, gdzie położyć krążek.
+    } @else {
+      Kliknij pachołek, z którego chcesz wziąć krążek. Ruchy: {{ moves.length }}, najmniej się da: {{ MinMoves() }}.
+    }
+  </p>
+</section>
+
+<section class="card">
+  <h2>Ruchy w tej grze</h2>
+  @if (moves.length === 0) {
+    <p class="muted">Jeszcze nie ma żadnego ruchu.</p>
+  } @else {
+    <div class="scroll stick">
+      <ol class="moves">
+        @for (move of moves; track move.nr) {
+          <li>{{ move.nr }}. krążek <b>{{ move.disk }}</b> {{ names[move.from] }} → {{ names[move.to] }}</li>
+        }
+      </ol>
+    </div>
+  }
+</section>
+
+<section class="card">
+  <h2>Jak działa algorytm</h2>
+  <p>
+    Największy krążek można ruszyć dopiero wtedy, gdy nic na nim nie leży, a pachołek C jest pusty.
+    Dlatego plan jest zawsze ten sam. Dla liczby krążków {{ height }} wygląda tak:
+  </p>
+  <ol class="plan">
+    <li>
+      <b>Odłóż mniejsze na bok</b>
+      <span>Krążki mniejsze niż {{ height }} (jest ich {{ height - 1 }}) idą z A na B.</span>
+      <code>Solve(n - 1, from, helper, to)</code>
+    </li>
+    <li>
+      <b>Przenieś największy</b>
+      <span>Krążek {{ height }} idzie z A na C.</span>
+      <code>MoveDisk(from, to)</code>
+    </li>
+    <li>
+      <b>Połóż mniejsze na nim</b>
+      <span>Odłożone krążki idą z B na C.</span>
+      <code>Solve(n - 1, helper, to, from)</code>
+    </li>
+  </ol>
+  <p>
+    Kroki 1 i 3 to ta sama zagadka, tylko o jeden krążek mniejsza, więc funkcja <code>Solve</code> wywołuje samą siebie.
+    Gdy krążków jest 0, nie ma czego przenosić i funkcja się kończy.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Ostatni przebieg, liczba krążków: {{ height }}</h2>
+  @if (lastRuns[height]; as run) {
+    <p class="muted">
+      {{ run.auto ? 'Rozwiązał algorytm' : 'Rozwiązane ręcznie' }}, ruchy: {{ run.moves.length }}.
+      Wyróżniony wiersz to ruch największego krążka.
+    </p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Ruch</th><th>Krążek</th><th>Skąd → dokąd</th><th>A</th><th>B</th><th>C</th></tr>
+        </thead>
+        <tbody>
+          @for (move of run.moves; track move.nr) {
+            <tr [class.biggest]="move.disk === height">
+              <td>{{ move.nr }}</td>
+              <td>{{ move.disk }}</td>
+              <td>{{ names[move.from] }} → {{ names[move.to] }}</td>
+              @for (tower of move.after; track $index) {
+                <td>{{ tower.join(', ') || '–' }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="muted">Rozwiąż zagadkę albo kliknij „Rozwiąż za mnie”, a przebieg pojawi się tutaj.</p>
+  }
+</section>

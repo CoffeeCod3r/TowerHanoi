@@ -1,0 +1,8 @@
+/* You can add global styles to this file, and also import other style files */
+
+body {
+  margin: 0;
+  background-color: #1e293b;
+  color: #e2e8f0;
+  font-family: ui-rounded, 'Segoe UI', system-ui, sans-serif;
+}
