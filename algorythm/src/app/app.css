@@ -42,7 +42,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .stop { background: #ff8a7a; color: #360b04; }
 
 /* trzy pacholki obok siebie */
-#towers { display: flex; gap: 12px; margin-top: 24px; }
+#towers { --pole: 340px; --thick: 34px; display: flex; gap: 12px; margin-top: 24px; }
 .tower {
   flex: 1;
   min-width: 0;
@@ -58,7 +58,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 /* krazki ukladaja sie od dolu, border to podstawa */
 .tower ul {
   position: relative;
-  height: 340px;
+  height: var(--pole);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -84,7 +84,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 
 /* im wiecej krazkow, tym sa ciensze, zeby zawsze sie zmiescily */
 .tower li {
-  --size: min(34px, calc(300px / var(--disks)));
+  --size: min(var(--thick), calc((var(--pole) - 40px) / var(--disks)));
   position: relative;
   height: var(--size);
   line-height: var(--size);
@@ -124,7 +124,37 @@ th { position: sticky; top: 0; background: #27364b; }
 .biggest td { background: #4a4530; }
 
 @media (max-width: 600px) {
-  .card { padding: 16px; }
-  #towers { gap: 4px; }
+  :host { padding: 16px 10px; }
+  header { margin-bottom: 14px; }
+  h1 { font-size: 2rem; }
+  header p { margin: 4px 0; font-size: 0.95rem; text-wrap: balance; }
+  .card { padding: 16px 12px; }
+
+  /* kolejnosc: przyciski, komunikat, wieze (dol filmu zaslaniaja napisy) */
+  .game { display: flex; flex-direction: column; }
+  .game .status { order: 1; }
+  #towers { order: 2; }
+
+  .controls { flex-direction: column; }
+  form input { flex: 1; min-width: 0; }
+  .main, .stop { padding: 12px; font-size: 1.1rem; }
+
+  /* stala wysokosc, zeby wieze nie skakaly przy zmianie tekstu */
+  .status {
+    display: grid;
+    place-content: center;
+    min-height: 3.2em;
+    margin-top: 12px;
+    font-size: 1.15rem;
+    text-wrap: balance;
+  }
+
+  /* wieze wypelniaja reszte ekranu */
+  #towers {
+    --pole: clamp(220px, calc(100dvh - 460px), 480px);
+    --thick: 42px;
+    gap: 4px;
+    margin-top: 8px;
+  }
   .tower { padding: 8px 2px; }
 }
